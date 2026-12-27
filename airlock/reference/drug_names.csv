@@ -1,0 +1,162 @@
+code,label,generic_name,source
+105078,Penicillin G 375 MG/ML Injectable Solution,penicillin g,RxNorm
+105585,Methotrexate 2.5 MG Oral Tablet,methotrexate,RxNorm
+106258,Hydrocortisone 10 MG/ML Topical Cream,hydrocortisone,RxNorm
+106892,insulin human  isophane 70 UNT/ML / Regular Insulin  Human 30 UNT/ML Injectable Suspension [Humulin],"insulin isophane / insulin, regular, human",RxNorm
+141918,Terfenadine 60 MG Oral Tablet,terfenadine,RxNorm
+197319,Allopurinol 100 MG Oral Tablet,allopurinol,RxNorm
+197361,Amlodipine 5 MG Oral Tablet,amlodipine,RxNorm
+197378,Astemizole 10 MG Oral Tablet,astemizole,RxNorm
+197541,Colchicine 0.6 MG Oral Tablet,colchicine,RxNorm
+197591,Diazepam 5 MG Oral Tablet,diazepam,RxNorm
+197604,Digoxin 0.125 MG Oral Tablet,digoxin,RxNorm
+198014,Naproxen 500 MG Oral Tablet,naproxen,RxNorm
+198031,24hr nicotine transdermal patch,nicotine,RxNorm
+198240,Tamoxifen 10 MG Oral Tablet,tamoxifen,RxNorm
+198405,Ibuprofen 100 MG Oral Tablet,ibuprofen,RxNorm
+198767,Pancreatin 600 MG Oral Tablet,pancreatin,RxNorm
+200033,carvedilol 25 MG Oral Tablet,carvedilol,RxNorm
+200064,letrozole 2.5 MG Oral Tablet,letrozole,RxNorm
+204892,clonazePAM 0.25 MG Oral Tablet,clonazepam,RxNorm
+205532,Pulmozyme (Dornase Alfa),dornase alfa,RxNorm
+205923,1 ML Epoetin Alfa 4000 UNT/ML Injection [Epogen],epoetin alfa,RxNorm
+235389,Mestranol / Norethynodrel [Enovid],mestranol / norethynodrel,RxNorm
+241834,cycloSPORINE  modified 100 MG Oral Capsule,cyclosporine,RxNorm
+243670,Aspirin 81 MG Oral Tablet,aspirin,RxNorm
+259255,Atorvastatin 80 MG Oral Tablet,atorvastatin,RxNorm
+308136,amLODIPine 2.5 MG Oral Tablet,amlodipine,RxNorm
+308182,Amoxicillin 250 MG Oral Capsule,amoxicillin,RxNorm
+308192,Amoxicillin 500 MG Oral Tablet,amoxicillin,RxNorm
+308971,Carbamazepine[Tegretol],carbamazepine,RxNorm
+309043,12 HR Cefaclor 500 MG Extended Release Oral Tablet,cefaclor,RxNorm
+309045,Cefaclor 250 MG Oral Capsule,cefaclor,RxNorm
+309097,Cefuroxime 250 MG Oral Tablet,cefuroxime,RxNorm
+309362,Clopidogrel 75 MG Oral Tablet,clopidogrel,RxNorm
+309845,Diazepam 5 MG/ML Injectable Solution,diazepam,RxNorm
+310261,exemestane 25 MG Oral Tablet,exemestane,RxNorm
+310325,ferrous sulfate 325 MG Oral Tablet,ferrous sulfate,RxNorm
+310385,FLUoxetine 20 MG Oral Capsule,fluoxetine,RxNorm
+310436,Galantamine 4 MG Oral Tablet,galantamine,RxNorm
+310798,Hydrochlorothiazide 25 MG Oral Tablet,hydrochlorothiazide,RxNorm
+310965,Ibuprofen 200 MG Oral Tablet,ibuprofen,RxNorm
+311372,Loratadine 10 MG Oral Tablet,loratadine,RxNorm
+311700,Midazolam 1 MG/ML Injectable Solution,midazolam,RxNorm
+311989,Nitrofurantoin 5 MG/ML Oral Suspension,nitrofurantoin,RxNorm
+311995,NITROFURANTOIN  MACROCRYSTALS 50 MG Oral Capsule,nitrofurantoin,RxNorm
+312615,predniSONE 20 MG Oral Tablet,prednisone,RxNorm
+312617,predniSONE 5 MG Oral Tablet,prednisone,RxNorm
+312938,Sertraline 100 MG Oral Tablet,sertraline,RxNorm
+312961,Simvastatin 20 MG Oral Tablet,simvastatin,RxNorm
+313002,Sodium Chloride 9 MG/ML Injectable Solution,sodium chloride,RxNorm
+313185,Tacrine 10 MG Oral Capsule,tacrine,RxNorm
+313782,Acetaminophen 325 MG Oral Tablet,acetaminophen,RxNorm
+313820,Acetaminophen 160 MG Chewable Tablet,acetaminophen,RxNorm
+313988,Furosemide 40 MG Oral Tablet,furosemide,RxNorm
+314076,lisinopril 10 MG Oral Tablet,lisinopril,RxNorm
+314077,lisinopril 20 MG Oral Tablet,lisinopril,RxNorm
+314231,Simvastatin 10 MG Oral Tablet,simvastatin,RxNorm
+389221,Etonogestrel 68 MG Drug Implant,etonogestrel,RxNorm
+477045,Chlorpheniramine Maleate 2 MG/ML Oral Solution,chlorpheniramine,RxNorm
+483438,pregabalin 100 MG Oral Capsule,pregabalin,RxNorm
+542347,Isoflurane 999 MG/ML Inhalant Solution,isoflurane,RxNorm
+562251,Amoxicillin 250 MG / Clavulanate 125 MG Oral Tablet,amoxicillin / clavulanate,RxNorm
+562366,desflurane 1000 MG/ML Inhalation Solution,desflurane,RxNorm
+583214,PACLitaxel 100 MG Injection,paclitaxel,RxNorm
+596926,duloxetine 20 MG Delayed Release Oral Capsule,duloxetine,RxNorm
+608139,atomoxetine 100 MG Oral Capsule,atomoxetine,RxNorm
+665078,Loratadine 5 MG Chewable Tablet,loratadine,RxNorm
+705129,Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray,nitroglycerin,RxNorm
+727762,5 ML fulvestrant 50 MG/ML Prefilled Syringe,fulvestrant,RxNorm
+748856,Yaz 28 Day Pack,drospirenone / ethinyl estradiol,RxNorm
+748879,Levora 0.15/30 28 Day Pack,ethinyl estradiol / levonorgestrel,RxNorm
+748962,Camila 28 Day Pack,norethindrone,RxNorm
+749762,Seasonique 91 Day Pack,ethinyl estradiol / levonorgestrel,RxNorm
+749785,Ortho Tri-Cyclen 28 Day Pack,ethinyl estradiol / norgestimate,RxNorm
+749882,Norinyl 1+50 28 Day Pack,mestranol / norethindrone,RxNorm
+751905,Trinessa 28 Day Pack,ethinyl estradiol / norgestimate,RxNorm
+752899,0.25 ML Leuprolide Acetate 30 MG/ML Prefilled Syringe,leuprolide,RxNorm
+757594,Jolivette 28 Day Pack,norethindrone,RxNorm
+789980,Ampicillin 100 MG/ML Injectable Solution,ampicillin,RxNorm
+807283,Mirena 52 MG Intrauterine System,levonorgestrel,RxNorm
+831533,Errin 28 Day Pack,norethindrone,RxNorm
+833036,Captopril 25 MG Oral Tablet,captopril,label (RxNorm gives this code to acetaminophen / hydrocodone)
+833135,Milnacipran hydrochloride 100 MG Oral Tablet,milnacipran,RxNorm
+834061,Penicillin V Potassium 250 MG Oral Tablet,penicillin v,RxNorm
+834102,Penicillin V Potassium 500 MG Oral Tablet,penicillin v,RxNorm
+834357,3 ML Amiodarone hydrocholoride 50 MG/ML Prefilled Syringe,amiodarone,RxNorm
+849574,Naproxen sodium 220 MG Oral Tablet,naproxen,RxNorm
+855332,Warfarin Sodium 5 MG Oral Tablet,warfarin,RxNorm
+856980,Acetaminophen/Hydrocodone,acetaminophen / hydrocodone,RxNorm
+856987,Acetaminophen 300 MG / HYDROcodone Bitartrate 5 MG Oral Tablet,acetaminophen / hydrocodone,RxNorm
+857005,Acetaminophen 325 MG / HYDROcodone Bitartrate 7.5 MG Oral Tablet,acetaminophen / hydrocodone,RxNorm
+860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,metformin,RxNorm
+861467,Meperidine Hydrochloride 50 MG Oral Tablet,meperidine,RxNorm
+865098,Insulin Lispro 100 UNT/ML Injectable Solution [Humalog],insulin lispro,RxNorm
+895994,120 ACTUAT Fluticasone propionate 0.044 MG/ACTUAT Metered Dose Inhaler,fluticasone,RxNorm
+896209,60 ACTUAT Fluticasone propionate 0.25 MG/ACTUAT / salmeterol 0.05 MG/ACTUAT Dry Powder Inhaler,fluticasone / salmeterol,RxNorm
+897122,3 ML liraglutide 6 MG/ML Pen Injector,liraglutide,RxNorm
+897718,Verapamil Hydrochloride 40 MG,verapamil,RxNorm
+904419,Alendronic acid 10 MG Oral Tablet,alendronate,RxNorm
+966222,Levothyroxine Sodium 0.075 MG Oral Tablet,levothyroxine,RxNorm
+978950,Natazia 28 Day Pack,dienogest / estradiol,RxNorm
+979492,losartan potassium 50 MG Oral Tablet,losartan,RxNorm
+996740,Memantine hydrochloride 2 MG/ML Oral Solution,memantine,RxNorm
+997223,Donepezil hydrochloride 10 MG Oral Tablet,donepezil,RxNorm
+997488,Fexofenadine hydrochloride 30 MG Oral Tablet,fexofenadine,RxNorm
+997501,Fexofenadine hydrochloride 60 MG Oral Tablet,fexofenadine,RxNorm
+1000126,1 ML medroxyprogesterone acetate 150 MG/ML Injection,medroxyprogesterone,RxNorm
+1014676,cetirizine hydrochloride 5 MG Oral Tablet,cetirizine,RxNorm
+1014678,cetirizine hydrochloride 10 MG Oral Tablet,cetirizine,RxNorm
+1043400,Acetaminophen 21.7 MG/ML / Dextromethorphan Hydrobromide 1 MG/ML / doxylamine succinate 0.417 MG/ML Oral Solution,acetaminophen / dextromethorphan / doxylamine,RxNorm
+1049221,Acetaminophen 325 MG / oxyCODONE Hydrochloride 5 MG Oral Tablet,acetaminophen / oxycodone,RxNorm
+1049630,diphenhydrAMINE Hydrochloride 25 MG Oral Tablet,diphenhydramine,RxNorm
+1049635,Acetaminophen 325 MG / oxyCODONE Hydrochloride 2.5 MG Oral Tablet,acetaminophen / oxycodone,RxNorm
+1091392,Methylphenidate Hydrochloride 20 MG Oral Tablet,methylphenidate,RxNorm
+1094107,Phenazopyridine hydrochloride 100 MG Oral Tablet,phenazopyridine,RxNorm
+1100184,Donepezil hydrochloride 23 MG Oral Tablet,donepezil,RxNorm
+1114085,100 ML zoledronic acid 0.04 MG/ML Injection,zoledronic acid,RxNorm
+1190795,Atropine Sulfate 1 MG/ML Injectable Solution,atropine,RxNorm
+1234995,Rocuronium bromide 10 MG/ML Injectable Solution,rocuronium,RxNorm
+1359133,Estrostep Fe 28 Day Pack,ethinyl estradiol / ferrous fumarate / norethindrone,RxNorm
+1362805,Calcium Carbonate 1250 MG / Cholecalciferol 1000 UNT / Vitamin K 0.4 MG Chewable Tablet,calcium carbonate / cholecalciferol / vitamin k,RxNorm
+1363309,Chlorpheniramine Maleate 4 MG Oral Tablet,chlorpheniramine,RxNorm
+1366343,Levonorgestrel 0.00354 MG/HR Drug Implant,levonorgestrel,RxNorm
+1367439,NuvaRing 0.12/0.015 MG per 24HR 21 Day Vaginal Ring,ethinyl estradiol / etonogestrel,RxNorm
+1373463,canagliflozin 100 MG Oral Tablet,canagliflozin,RxNorm
+1534809,168 HR Ethinyl Estradiol 0.00146 MG/HR / norelgestromin 0.00625 MG/HR Transdermal System,ethinyl estradiol / norelgestromin,RxNorm
+1599803,24 HR Donepezil hydrochloride 10 MG / Memantine hydrochloride 28 MG Extended Release Oral Capsule,donepezil / memantine,RxNorm
+1601380,palbociclib 100 MG Oral Capsule,palbociclib,RxNorm
+1605257,Liletta 52 MG Intrauterine System,levonorgestrel,RxNorm
+1650142,Doxycycline Monohydrate 100 MG Oral Tablet,doxycycline,RxNorm
+1652673,Doxycycline Monohydrate 50 MG Oral Tablet,doxycycline,RxNorm
+1656354,sacubitril 97 MG / valsartan 103 MG Oral Tablet,sacubitril / valsartan,RxNorm
+1659149,Piperacillin 4000 MG / tazobactam 500 MG Injection,piperacillin / tazobactam,RxNorm
+1659263,1 ML heparin sodium  porcine 5000 UNT/ML Injection,heparin,RxNorm
+1660014,1 ML Epinephrine 1 MG/ML Injection,epinephrine,RxNorm
+1665227,20 ML Ciprofloxacin 10 MG/ML Injection,ciprofloxacin,RxNorm
+1719286,10 ML Furosemide 10 MG/ML Injection,furosemide,RxNorm
+1723208,10 ML Alfentanil 0.5 MG/ML Injection,alfentanil,RxNorm
+1729584,remifentanil 2 MG Injection,remifentanil,RxNorm
+1732136,1 ML Morphine Sulfate 5 MG/ML Injection,morphine,RxNorm
+1732186,100 ML Epirubicin Hydrochloride 2 MG/ML Injection,epirubicin,RxNorm
+1734340,Etoposide 100 MG Injection,etoposide,RxNorm
+1734919,Cyclophosphamide 1000 MG Injection,cyclophosphamide,RxNorm
+1735006,10 ML Fentanyl 0.05 MG/ML Injection,fentanyl,RxNorm
+1736776,10 ML oxaliplatin 5 MG/ML Injection,oxaliplatin,RxNorm
+1736854,Cisplatin 50 MG Injection,cisplatin,RxNorm
+1740467,2 ML Ondansetron 2 MG/ML Injection,ondansetron,RxNorm
+1790099,10 ML Doxorubicin Hydrochloride 2 MG/ML Injection,doxorubicin,RxNorm
+1803932,Leucovorin 100 MG Injection,leucovorin,RxNorm
+1804799,Alteplase 100 MG Injection,alteplase,RxNorm
+1808217,100 ML Propofol 10 MG/ML Injection,propofol,RxNorm
+1809104,5 ML SUFentanil 0.05 MG/ML Injection,sufentanil,RxNorm
+1856546,Kyleena 19.5 MG Intrauterine System,levonorgestrel,RxNorm
+1860154,Abuse-Deterrent 12 HR Oxycodone Hydrochloride 15 MG Extended Release Oral Tablet,oxycodone,RxNorm
+1860480,1 ML DOCEtaxel 20 MG/ML Injection,docetaxel,RxNorm
+1870230,NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector,epinephrine,RxNorm
+1873983,ribociclib 200 MG Oral Tablet,ribociclib,RxNorm
+1940648,neratinib 40 MG Oral Tablet,neratinib,RxNorm
+1946840,Verzenio 100 MG Oral Tablet,abemaciclib,RxNorm
+2001499,Vitamin B 12 5 MG/ML Injectable Solution,vitamin b12,RxNorm
+2119714,5 ML hyaluronidase-oysk 2000 UNT/ML / trastuzumab 120 MG/ML Injection,hyaluronidase / trastuzumab,RxNorm
+2123111,NDA020503 200 ACTUAT Albuterol 0.09 MG/ACTUAT Metered Dose Inhaler,albuterol,RxNorm
