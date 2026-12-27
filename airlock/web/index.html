@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airlock</title>
+<style>
+:root { --ink:#14251f; --soft:#5a6b64; --line:#d5ddd8; --paper:#f5f7f4; --card:#fff;
+  --go:#0b6b4f; --stop:#a63a1e; --stop-bg:#fdf0ea; --go-bg:#e8f4ee; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink);
+  font:16px/1.5 "Segoe UI",system-ui,sans-serif }
+header { background:var(--ink); color:#fff; padding:20px 32px; display:flex;
+  align-items:baseline; gap:16px; flex-wrap:wrap }
+header h1 { margin:0; font-size:24px } header p { margin:0; color:#b9cbc3 }
+main { max-width:1180px; margin:0 auto; padding:28px 32px; display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:22px }
+h2 { font-size:18px; margin:0 0 14px } h3 { font-size:15px; margin:20px 0 6px }
+fieldset { border:0; padding:0; margin:0 0 14px }
+legend, label.top { font-weight:600; padding:0; margin-bottom:4px; display:block }
+input, select, button { font:inherit; padding:8px 10px; border:1px solid #a9b8b0;
+  border-radius:6px; background:#fff; color:inherit; min-width:0 }
+input:focus-visible, select:focus-visible, button:focus-visible { outline:3px solid #7cc3a8 }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+.grow { flex:1 1 200px } .num { flex:none; width:84px }
+.check { display:flex; gap:6px; align-items:center; font-size:14px; color:var(--soft) }
+.check input[type=checkbox] { width:16px; height:16px }
+button { cursor:pointer } button.main { background:var(--go); border-color:var(--go); color:#fff;
+  font-weight:600; padding:10px 20px }
+#answer { border-radius:8px; padding:18px 20px; margin-top:18px; border:1px solid var(--line);
+  min-height:112px }
+#answer.answered { background:var(--go-bg); border-color:#9accb7 }
+#answer.refused { background:var(--stop-bg); border-color:#e4ac96 }
+#answer strong { display:block; font-size:44px; line-height:1.1 }
+#answer.refused strong { font-size:26px; color:var(--stop) }
+#log { list-style:none; margin:12px 0 0; padding:0; font-size:14px }
+#log li { display:flex; justify-content:space-between; gap:16px; padding:7px 0;
+  border-top:1px solid var(--line) }
+#log b { white-space:nowrap } #log .refused b { color:var(--stop) }
+table { width:100%; border-collapse:collapse; font-size:14px }
+th { text-align:left; color:var(--soft); font-weight:600 }
+th, td { padding:6px 8px 6px 0; border-bottom:1px solid var(--line); vertical-align:top }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+.hint { color:var(--soft); font-size:14px; margin:0 0 12px }
+@media (max-width:860px) { main { grid-template-columns:minmax(0,1fr); padding:16px } }
+</style>
+</head>
+<body>
+<header><h1>Airlock</h1><p>Counts of patients, never patients.</p></header>
+<main>
+<section>
+  <h2>Ask a question</h2>
+  <p class="hint">Every filter you fill in must match. Leave a filter empty to skip it.</p>
+  <form id="form">
+    <fieldset><legend>Diagnosis</legend><div class="row">
+      <input class="grow" id="diagnosis" list="diagnoses" aria-label="Diagnosis">
+      <label class="check"><input type="checkbox" id="diagnosis-not">does not have it</label>
+    </div></fieldset>
+    <fieldset><legend>Drug</legend><div class="row">
+      <input class="grow" id="drug" list="drugs" aria-label="Drug">
+      <label class="check">at least <input class="num" id="age" type="number" min="0" max="89"
+        aria-label="Minimum age at first dose"> years old at first dose</label>
+      <label class="check"><input type="checkbox" id="drug-not">does not take it</label>
+    </div></fieldset>
+    <fieldset><legend>Lab test</legend><div class="row">
+      <input class="grow" id="lab" list="labs" aria-label="Lab test">
+      <select id="op" aria-label="Comparison"><option>&gt;</option><option>&gt;=</option>
+        <option>&lt;</option><option>&lt;=</option></select>
+      <input class="num" id="value" type="number" step="any" aria-label="Lab value">
+      <span id="unit"></span>
+      <label class="check"><input type="checkbox" id="after">only after the first dose of the
+        drug above</label>
+    </div></fieldset>
+    <div class="row"><button class="main">Count patients</button>
+      <button type="button" id="research">Fill in the research question</button></div>
+  </form>
+  <div id="answer" aria-live="polite">The answer appears here.</div>
+  <ul id="log"></ul>
+  <datalist id="diagnoses"></datalist><datalist id="drugs"></datalist><datalist id="labs"></datalist>
+</section>
+<section id="report"><h2>What happened to the data</h2></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const lists = {};
+// "Name [code]" in the box, only the code goes to the API.
+const codeOf = text => (text.match(/\[([^\[\]]+)\]$/) || [, text.trim()])[1];
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function readForm() {
+  const question = { diagnoses: [], drugs: [], labs: [] };
+  if ($('diagnosis').value)
+    question.diagnoses.push({ code: codeOf($('diagnosis').value), exclude: $('diagnosis-not').checked });
+  if ($('drug').value)
+    question.drugs.push({ name: $('drug').value.trim(), exclude: $('drug-not').checked,
+      min_age_at_first: $('age').value === '' ? null : Number($('age').value) });
+  if ($('lab').value)
+    question.labs.push({ code: codeOf($('lab').value), op: $('op').value,
+      value: $('value').value === '' ? null : Number($('value').value),
+      after_first: $('after').checked ? $('drug').value.trim() : null });
+  return question;
+}
+
+function describe(q) {
+  const parts = [
+    ...q.diagnoses.map(d => (d.exclude ? 'no ' : '') + $('diagnosis').value.replace(/ \[.*/, '')),
+    ...q.drugs.map(d => (d.exclude ? 'not on ' : 'on ') + d.name +
+      (d.min_age_at_first === null ? '' : ` from age ${d.min_age_at_first}+`)),
+    ...q.labs.map(l => `${$('lab').value.replace(/ \[.*/, '')} ${l.op} ${l.value}` +
+      (l.after_first ? ` after ${l.after_first}` : '')),
+  ];
+  return parts.join(', ');
+}
+
+$('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const question = readForm(), box = $('answer');
+  const reply = await fetch('/v1/count', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(question) });
+  const body = await reply.json();
+  box.replaceChildren();
+  if (!reply.ok) {
+    box.className = 'refused';
+    box.append(element('strong', 'Not a valid question'),
+      'Fill in at least one filter. A lab test also needs a value.');
+    return;
+  }
+  box.className = body.status;
+  const answered = body.status === 'answered';
+  box.append(element('strong', answered ? body.patients.toLocaleString('en') : 'Refused'),
+    answered ? 'patients match' : body.message.replace('Refused: ', '').replace(/^./, c => c.toUpperCase()));
+  const line = element('li', undefined, body.status);
+  line.append(element('span', describe(question)), element('b', answered ? body.patients : 'Refused'));
+  $('log').prepend(line);
+});
+
+$('research').addEventListener('click', () => {
+  const pick = (list, code) => lists[list].find(text => text.endsWith(`[${code}]`)) || code;
+  $('diagnosis').value = pick('diagnoses', '44054006');
+  $('drug').value = 'metformin'; $('age').value = 18;
+  $('lab').value = pick('labs', '4548-4'); $('op').value = '>'; $('value').value = 5.7;
+  $('after').checked = true; $('diagnosis-not').checked = $('drug-not').checked = false;
+  $('unit').textContent = '%';
+});
+
+function table(headers, rows) {
+  const node = element('table'), head = element('tr');
+  headers.forEach((h, i) => head.append(element('th', h, i ? 'n' : '')));
+  node.append(head);
+  for (const row of rows) {
+    const line = element('tr');
+    row.forEach((cell, i) => line.append(element('td',
+      typeof cell === 'number' ? cell.toLocaleString('en') : cell, i ? 'n' : '')));
+    node.append(line);
+  }
+  return node;
+}
+
+async function start() {
+  const [catalog, report] = await Promise.all(
+    ['/v1/catalog', '/v1/report'].map(url => fetch(url).then(r => r.json())));
+  const units = {};
+  for (const [name, items] of Object.entries(catalog)) {
+    lists[name] = items.map(i => i.code ? `${i.name} [${i.code}]` : i.name);
+    $(name).append(...lists[name].map(text => { const o = element('option'); o.value = text; return o; }));
+    items.forEach(i => { if (i.unit) units[i.code] = i.unit; });
+  }
+  $('lab').addEventListener('input', () => { $('unit').textContent = units[codeOf($('lab').value)] || ''; });
+  $('report').append(
+    table(['File', 'Read', 'Removed', 'Kept'], report.files.map(f => [f.file, f.read, f.removed, f.kept])),
+    element('h3', 'Removed'),
+    table(['Reason', 'Rows'], report.removed.map(r => [`${r.file}: ${r.explanation}`, r.rows])),
+    element('h3', 'Repaired and kept'),
+    table(['Rule', 'Rows'], report.repaired.map(r => [r.rule, r.rows])),
+    element('h3', 'Privacy'),
+    table(['What', 'Count'], Object.entries(report.privacy)),
+    element('p', `Dates shifted: ${report.dates_shifted ? 'yes' : 'no'}. Search for real names, IDs ` +
+      `and addresses in the output: ${report.leak_check}.`, 'hint'));
+}
+start();
+</script>
+</body>
+</html>
