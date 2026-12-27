@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "airlock"
-version = "1.0.0"
+version = "1.1.0"
 description = "Raw patient CSVs in, one clean and private dataset out, with a count-only query API."
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
   "duckdb>=2.0,<3",
+  "numpy>=2",
   "pyarrow>=17",
   "fastapi>=0.115",
   "uvicorn>=0.30",

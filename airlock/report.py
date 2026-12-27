@@ -12,20 +12,22 @@ FILES = ("patients", "conditions", "medications", "observations")
 
 
 def rejected_rows(con: duckdb.DuckDBPyConnection) -> list[tuple]:
-    """One line per removed row. It points at the raw file but repeats none of its content."""
-    return con.execute("""
-        SELECT r.file || '.csv', r.row_no, r.reason, m.patient_id
-        FROM rejects r LEFT JOIN patient_map m ON m.patient = lower(r.raw_patient)
-        ORDER BY r.file, r.row_no
-    """).fetchall()
+    """One line per removed row. It points at the raw file but repeats none of its content.
+
+    It has no made-up patient ID on purpose. Next to a line number, that ID would show anyone
+    with the raw file who the patient is.
+    """
+    return con.execute(
+        "SELECT file || '.csv', row_no, reason FROM rejects ORDER BY file, row_no"
+    ).fetchall()
 
 
 def write_rejected(path: Path, rows: list[tuple]) -> None:
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(["file", "line", "reason", "explanation", "patient_id"])
-        for file, line, reason, patient_id in rows:
-            writer.writerow([file, line, reason, REASONS[reason], patient_id or ""])
+        writer.writerow(["file", "line", "reason", "explanation"])
+        for file, line, reason in rows:
+            writer.writerow([file, line, reason, REASONS[reason]])
 
 
 def collect(con: duckdb.DuckDBPyConnection, rows_read: dict[str, int],

@@ -27,7 +27,7 @@ About 1.9 million rows take around 20 seconds on a laptop. The result is in `out
 | --- | --- |
 | `clinical.duckdb` | The clean, private dataset |
 | `report.md`, `report.json` | Every rule and how many rows it touched |
-| `rejected_rows.csv` | Every removed row: file, line number and reason, without its content |
+| `rejected_rows.csv` | Every removed row: file, line number and reason. No content and no made-up ID, because next to a line number that ID would point to a real patient |
 
 Then:
 
@@ -39,7 +39,8 @@ airlock attack --data path/to/folder     # bad rows and nosy questions, see belo
 python scripts/independent_check.py path/to/folder
 ```
 
-For the tests: `pip install -e ".[dev]"`, then `pytest -n auto`. They use invented patients only.
+For the tests: `pip install -e ".[dev]"`, then `pytest -n auto`. They use invented patients only, and
+run on Linux, Windows and Mac with every push.
 
 ## How it works
 
@@ -75,14 +76,19 @@ The counts are from the hackathon data. `report.md` has them for any folder.
 
 Rows are removed, with a reason, when they have broken quotes, no patient ID, an unknown patient, an
 impossible or future date, a date before birth, a missing or non-numeric value, an unknown unit, or
-a value that is impossible in its unit. An HbA1c of "64 %" is removed and not guessed to be
+a value that is impossible in its unit. A field with a line break inside it counts as broken. An HbA1c of "64 %" is removed and not guessed to be
 mmol/mol. A correctly labelled mmol/mol value is converted.
 
 Kept on purpose: 93 medication rows that match an earlier one except for visit or cost, and rows
 dated after death (141 medication, 2,081 lab), which are mostly cause-of-death records.
 
 **Choices in the research question.** "After" means a later calendar day, because a test on the day
-of the first dose cannot show its effect. Dates are used as written in the files. The diabetes diagnosis can have any date.
+of the first dose cannot show its effect. Dates are used as written in the files. The diabetes
+diagnosis can have any date.
+
+**Other folders.** Nothing in the code depends on these patients. `tests/test_other_folders.py`
+invents messy folders (shuffled and extra columns, mixed date styles, copies, blanks, broken lines,
+wrong units) and checks that the pipeline and the separate script get the same answer on each.
 
 ## Privacy
 
@@ -108,24 +114,40 @@ and do not take drug X?", subtract, and you may have learned about one patient.
 added and subtracted to give the exact size of a group of 1 to 9 patients?*
 
 1. Refuse if fewer than 10 patients match. Zero gets the same reply, because "nobody" is also a fact.
-2. Refuse if this group sits inside an earlier one, or around it, and they differ by fewer than 10.
-3. Split all patients into blocks that the released counts cannot tell apart. Use row reduction to
-   check whether any block under 10 can be worked out from the counts. If so, refuse.
+   For the same reason, refuse a new question that matches exactly the same patients as an old one.
+2. Split all patients into blocks that the released counts cannot tell apart, biggest first.
+3. Row reduce the counts. What is left over at the bottom are the mixes in which every big block
+   cancels out. If any of them is a group under 10, made of one block or several, refuse.
+
+A small example, with 6 patients who have both A and B. Every answer below is 10 or more:
+
+| Question | Count |
+| --- | ---: |
+| Has A | 60 |
+| Has A, not B, has C | 27 |
+| Has A, not B, not C | refused, because 60 - 27 - 27 = 6 |
 
 The total number of patients counts as already known. The list of answers survives a restart and is
-shared by everyone, so two people cannot split an attack between them.
+shared by everyone, also between `airlock ask` and `airlock serve`, so two people cannot split an
+attack between them. After 71 different answers on the full data, a decision took at most half a
+second.
 
-**What it does not stop:** somebody who already knows private facts about a patient, a small group
-made of several separate blocks, comparing two releases of the dataset, and hints from the refusals
-themselves. Asking in a different order can also give different refusals. For public use I would add
-accounts, a limit on questions, and noise.
+Checking past answers with matrices is called query auditing. The idea is from
+[Chin and Ozsoyoglu, 1982](https://hub.hku.hk/handle/10722/152213), and the attacks are from
+[Denning, Denning and Schwartz, 1979](https://faculty.nps.edu/dedennin/publications/TrackerThreat.pdf).
+
+**What it does not stop:** somebody who already knows private facts about a patient, limits that
+narrow a small group down without giving its exact size, comparing two releases of the dataset (a new
+`airlock run` starts a new list), and hints from the refusals themselves. Asking in a different order
+can also give different refusals. For public use I would add accounts, a limit on questions, and
+noise.
 
 ## Break it
 
 `airlock attack` copies a few hundred patients to a temporary folder, adds 15 bad rows, and checks
 that each gets the right treatment and that the research answer stays the same. Most are fake high
 HbA1c results for a patient who should not count, so accepting one would change the answer. Then it
-runs real attacks on the query step:
+runs six attacks on the query step:
 
 ```
   ok   HbA1c of 64 labelled % (it is mmol/mol)        -> impossible_for_unit

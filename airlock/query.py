@@ -11,12 +11,13 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import duckdb
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from airlock.guard import Guard
 from airlock.privacy import MIN_GROUP
 
-Text = Annotated[str, Field(min_length=1, max_length=100)]
+Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+DrugName = Annotated[Code, StringConstraints(to_lower=True)]
 Age = Annotated[int, Field(ge=0, le=89)]
 OPERATORS = {">": ">", ">=": ">=", "<": "<", "<=": "<="}
 
@@ -35,19 +36,19 @@ class Filter(BaseModel):
 
 
 class Diagnosis(Filter):
-    code: Text = Field(description="SNOMED code")
+    code: Code = Field(description="SNOMED code")
 
 
 class Drug(Filter):
-    name: Text = Field(description="Generic name, such as metformin")
+    name: DrugName = Field(description="Generic name, such as metformin")
     min_age_at_first: Age | None = None
 
 
 class Lab(Filter):
-    code: Text = Field(description="LOINC code")
+    code: Code = Field(description="LOINC code")
     op: Literal[">", ">=", "<", "<="]
     value: float = Field(allow_inf_nan=False)
-    after_first: Text | None = Field(
+    after_first: DrugName | None = Field(
         default=None, description="Only tests on a later day than the first dose of this drug"
     )
 
@@ -64,6 +65,11 @@ class Question(BaseModel):
             raise ValueError("Add at least one diagnosis, drug or lab filter")
         return self
 
+    def same_as(self) -> str:
+        """Text that is equal for two ways of writing one question, such as another order."""
+        filters = [*self.diagnoses, *self.drugs, *self.labs]
+        return " and ".join(sorted({f.model_dump_json() for f in filters}))
+
 
 class Answer(BaseModel):
     status: Literal["answered", "refused"]
@@ -79,7 +85,7 @@ def load_question(path: Path | None = None) -> Question:
 
 
 # A combination drug is stored as "donepezil / memantine", so match any of its parts.
-TAKES_DRUG = "list_contains(string_split(generic_name, ' / '), lower(?))"
+TAKES_DRUG = "list_contains(string_split(generic_name, ' / '), ?)"
 
 
 class Dataset:
@@ -92,25 +98,34 @@ class Dataset:
         self.everyone = (1 << len(ids)) - 1
         self.guard = Guard(self.everyone)
         self.lock = threading.Lock()
-        # Asking file: every released question is written down and replayed after a restart.
+        # Every released question is written to this file, so the memory survives a restart and
+        # `airlock ask` and `airlock serve` share it.
         self.ledger = database.with_name("released_questions.jsonl")
-        if self.ledger.exists():
-            for line in self.ledger.read_text(encoding="utf-8").splitlines():
-                self.guard.release(self.cohort(Question.model_validate_json(line)))
+        self.answered: list[str] = []
+        self._read_ledger()
 
     def close(self) -> None:
         self.con.close()
 
+    def _read_ledger(self) -> None:
+        """Take in the released questions we have not seen yet, from this program or another."""
+        if self.ledger.exists():
+            lines = self.ledger.read_text(encoding="utf-8").splitlines()
+            for line in lines[len(self.answered):]:
+                question = Question.model_validate_json(line)
+                self.guard.release(self.cohort(question))
+                self.answered.append(question.same_as())
+
     def ask(self, question: Question) -> Answer:
         with self.lock:
+            self._read_ledger()
             cohort = self.cohort(question)
-            reason = self.guard.refusal(cohort)
-            if reason:
-                return Answer(status="refused", reason=reason, message=REFUSALS[reason])
-            if cohort not in self.guard.released:
+            if question.same_as() not in self.answered:
+                if reason := self.guard.refusal(cohort):
+                    return Answer(status="refused", reason=reason, message=REFUSALS[reason])
                 with self.ledger.open("a", encoding="utf-8") as handle:
                     handle.write(question.model_dump_json() + "\n")
-                self.guard.release(cohort)
+                self._read_ledger()
             count = cohort.bit_count()
             return Answer(status="answered", patients=count, message=f"{count} patients match.")
 

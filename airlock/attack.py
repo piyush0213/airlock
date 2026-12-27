@@ -7,12 +7,13 @@ question. If the pipeline accepted any of them, the answer would change.
 
 import csv
 import tempfile
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from airlock import ingest
+from airlock.guard import Guard
 from airlock.pipeline import run
 from airlock.privacy import MIN_GROUP
 from airlock.query import Dataset, Diagnosis, Drug, Lab, Question, load_question
@@ -167,6 +168,7 @@ def test_nosy_questions(database: Path) -> bool:
         "SELECT code FROM conditions GROUP BY code ORDER BY count(DISTINCT patient_id), code"
     ).fetchall()]
     group = {code: dataset.cohort(Question(diagnoses=[Diagnosis(code=code)])) for code in codes}
+    letters: dict[str, str] = {}
     small = range(1, MIN_GROUP)
     results = []
 
@@ -177,6 +179,21 @@ def test_nosy_questions(database: Path) -> bool:
             print(f"       question {number}: {answer.message}")
         results.append(answer.status == "refused")
         print(f"  {'ok  ' if results[-1] else 'FAIL'} the last question was {answer.status}\n")
+
+    def looks_harmless(*cohorts: int) -> bool:
+        """Are the first ones answered in turn, and is the last one a group of 10 or more?"""
+        guard = Guard(dataset.everyone)
+        guard.released = list(dataset.guard.released)
+        for cohort in cohorts[:-1]:
+            if guard.refusal(cohort):
+                return False
+            guard.release(cohort)
+        return cohorts[-1].bit_count() >= MIN_GROUP
+
+    def has(yes: str, no: str) -> Question:
+        """Letters stand for diagnoses: has("A", "B") is 'has A and does not have B'."""
+        return Question(diagnoses=[Diagnosis(code=letters[x]) for x in yes]
+                        + [Diagnosis(code=letters[x], exclude=True) for x in no])
 
     rare = next((c for c in codes if group[c].bit_count() in small), None)
     if rare:
@@ -192,17 +209,25 @@ def test_nosy_questions(database: Path) -> bool:
             attempt("Ask twice with a slightly different limit, then subtract", base, nudged)
             break
 
-    for a, b in combinations([c for c in codes if group[c].bit_count() >= MIN_GROUP], 2):
-        neither = dataset.everyone & ~group[a] & ~group[b]
-        both = (group[a] & group[b]).bit_count()
-        only_a = (group[a] & ~group[b]).bit_count()
-        only_b = (group[b] & ~group[a]).bit_count()
-        if both in small and min(only_a, only_b, neither.bit_count()) >= 2 * MIN_GROUP:
+    # Two real diagnoses that enough people have, but very few have together.
+    common = [c for c in codes if group[c].bit_count() >= MIN_GROUP]
+    pairs = [(a, b) for a, b in combinations(common, 2)
+             if (group[a] & group[b]).bit_count() in small]
+    for a, b in pairs:
+        in_a, in_b = group[a], group[b]
+        if looks_harmless(in_a, in_b, dataset.everyone & ~in_a & ~in_b):
+            letters = {"A": a, "B": b}
             attempt("Ask for A, B and 'neither', then work out who has both",
-                    Question(diagnoses=[Diagnosis(code=a)]),
-                    Question(diagnoses=[Diagnosis(code=b)]),
-                    Question(diagnoses=[Diagnosis(code=a, exclude=True),
-                                        Diagnosis(code=b, exclude=True)]))
+                    has("A", ""), has("B", ""), has("", "AB"))
+            break
+
+    for (a, b), c in product([*pairs, *((b, a) for a, b in pairs)], reversed(common)):
+        in_a, in_b, in_c = group[a], group[b], group[c]
+        cut = in_a & in_b & in_c and in_a & in_b & ~in_c
+        if cut and looks_harmless(in_c, in_a, in_a & ~in_b & in_c, in_a & ~in_b & ~in_c):
+            letters = {"A": a, "B": b, "C": c}
+            attempt("Use C to cut the few who have A and B in two, then add up the pieces",
+                    has("C", ""), has("A", ""), has("AC", "B"), has("A", "BC"))
             break
 
     trick = "metformin' OR '1'='1"

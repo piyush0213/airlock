@@ -88,10 +88,7 @@ def load_folder(con: duckdb.DuckDBPyConnection, folder: Path) -> dict[str, int]:
     if absent:
         raise LayoutError(f"{folder} does not contain: {', '.join(absent)}")
 
-    con.execute(
-        "CREATE TABLE rejects(file VARCHAR, row_no BIGINT, raw_patient VARCHAR, "
-        "column_name VARCHAR, reason VARCHAR)"
-    )
+    con.execute("CREATE TABLE rejects(file VARCHAR, row_no BIGINT, reason VARCHAR)")
     rows_read = {}
     for name, wanted in LAYOUT.items():
         columns = ", ".join(f'"{c}" VARCHAR' for c in wanted)
@@ -102,9 +99,7 @@ def load_folder(con: duckdb.DuckDBPyConnection, folder: Path) -> dict[str, int]:
             con.execute(f"INSERT INTO raw_{name} SELECT * FROM chunk")
             con.unregister("chunk")
         for file, row_no in broken:
-            con.execute(
-                "INSERT INTO rejects VALUES (?, ?, NULL, NULL, 'broken_row')", [file, row_no]
-            )
+            con.execute("INSERT INTO rejects VALUES (?, ?, 'broken_row')", [file, row_no])
         loaded = con.execute(f"SELECT count(*) FROM raw_{name}").fetchall()[0][0]
         rows_read[name] = loaded + len(broken)
     return rows_read

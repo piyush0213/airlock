@@ -57,10 +57,10 @@ def load_reference(con: duckdb.DuckDBPyConnection) -> None:
         con.executemany(f"INSERT INTO ref_{name} VALUES ({', '.join('?' * len(header))})", rows)
 
 
-def split_rejects(con: duckdb.DuckDBPyConnection, name: str, patient: str = "patient") -> None:
+def split_rejects(con: duckdb.DuckDBPyConnection, name: str) -> None:
     """Move rows with a reason from checked_<name> to rejects and keep the rest as good_<name>."""
     con.execute(
-        f"INSERT INTO rejects SELECT '{name}', row_no, {patient}, NULL, reason "
+        f"INSERT INTO rejects SELECT '{name}', row_no, reason "
         f"FROM checked_{name} WHERE reason IS NOT NULL"
     )
     con.execute(

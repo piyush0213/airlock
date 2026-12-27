@@ -44,7 +44,6 @@ def test_date_shift_does_not_change_the_answer(pipeline):
 
 
 def test_separate_program_agrees(tmp_path):
-    # It does not convert units, so patient 6 (39 mmol/mol) already reads as above 5.7.
     folder = write_folder(tmp_path / "data")
     script = Path(__file__).parents[1] / "scripts" / "independent_check.py"
     done = subprocess.run([sys.executable, script, folder], capture_output=True, text=True)

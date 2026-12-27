@@ -52,10 +52,7 @@ def shift_days(key: bytes, patient: str) -> int:
 def build_id_maps(con: duckdb.DuckDBPyConnection, key: bytes, shift: bool) -> None:
     con.execute("CREATE TABLE patient_map(patient VARCHAR, patient_id VARCHAR, shift INTEGER)")
     con.execute("CREATE TABLE visit_map(encounter VARCHAR, visit_id VARCHAR)")
-    patients = [p for (p,) in con.execute(
-        "SELECT patient FROM good_patients UNION "
-        "SELECT raw_patient FROM rejects WHERE raw_patient IS NOT NULL"
-    ).fetchall()]
+    patients = [p for (p,) in con.execute("SELECT patient FROM good_patients").fetchall()]
     visits = [v for (v,) in con.execute(
         "SELECT encounter FROM good_conditions UNION SELECT encounter FROM good_medications "
         "UNION SELECT encounter FROM good_observations"

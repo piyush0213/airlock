@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Airlock: one-page write-up</title><style>
-@page{size:A4;margin:12mm 14mm} body{font:9.6pt/1.36 "Segoe UI",sans-serif;color:#14251f;margin:0}
-h1{font-size:18pt;margin:0} h2{font-size:11pt;margin:8pt 0 2pt;color:#0b6b4f} p{margin:0 0 4pt}
-ul{margin:0;padding-left:13pt} li{margin-bottom:2pt} .a{border:1px solid #9accb7;background:#e8f4ee;padding:5pt 9pt;margin:6pt 0}
+@page{size:A4;margin:9mm 13mm} body{font:9.1pt/1.31 "Segoe UI",sans-serif;color:#14251f;margin:0}
+h1{font-size:18pt;margin:0} h2{font-size:11pt;margin:6pt 0 1pt;color:#0b6b4f} p{margin:0 0 4pt}
+ul{margin:0;padding-left:13pt} li{margin-bottom:1pt} .a{border:1px solid #9accb7;background:#e8f4ee;padding:5pt 9pt;margin:6pt 0}
 </style></head><body>
 <h1>Airlock</h1>
 <p>Problem 3, Mini Clinical Data Platform. Code: github.com/piyush0213/airlock</p>
-<div class="a"><b>Answer: 66 patients</b> were 18 or over when they started metformin, have type 2 diabetes, and had an HbA1c above 5.7% on a later day than their first dose. A separate script that shares no code with the pipeline also gets 66.</div>
+<div class="a"><b>Answer: 66 patients</b> were 18 or over when they started metformin, have type 2 diabetes, and had an HbA1c above 5.7% on a later day than their first dose. A separate script that shares no code with the pipeline also gets 66. The two also agree on 12 invented messy folders that run with every test.</div>
 <h2>Design</h2>
 <ul>
 <li><b>Read.</b> Each line is read on its own, so a broken quote spoils one row and not the rest of the file. Only listed columns are read. Raw data stays in memory.</li>
@@ -14,12 +14,12 @@ ul{margin:0;padding-left:13pt} li{margin-bottom:2pt} .a{border:1px solid #9accb7
 <li><b>Count.</b> The query step returns only counts and refuses groups under 10.</li>
 </ul>
 <h2>Our own feature: a guard against subtraction</h2>
-<p>Two allowed counts can be subtracted to reveal one person. The guard remembers every answer given. Before a new one, it uses row reduction to check whether the counts could now be added and subtracted to give the size of a block of 1 to 9 patients. If so, it refuses. The idea comes from "tracker" attacks on statistical databases, described by Denning, Denning and Schwartz in 1979, and from the brief's own question about combined queries.</p>
+<p>Allowed counts can be added and subtracted to reveal a few people. Say 60 patients have A. Of those without B, 27 have C and 27 do not. Each number is safe, but 60 - 27 - 27 = 6 patients have both A and B. The guard remembers every answer given. Before a new one, it uses row reduction to check whether the counts could now be mixed to give the exact size of any group of 1 to 9 patients. If so, it refuses. The idea comes from the brief's own question about combined queries, the "tracker" attacks of Denning, Denning and Schwartz (1979), and the query auditing of Chin and Ozsoyoglu (1982).</p>
 <h2>Bad inputs</h2>
-<p><b>airlock attack</b> adds 15 bad rows to a small copy of the data, including an HbA1c of 64 labelled %, 30 February, an unknown patient, an unclosed quote, a reused patient ID, and a name and SSN typed into a lab comment. Each one is removed or handled as expected, and the answer does not change. It then tries five attacks on the query step, and all five are refused.</p>
+<p><b>airlock attack</b> adds 15 bad rows to a small copy of the data, including an HbA1c of 64 labelled %, 30 February, an unknown patient, an unclosed quote, a reused patient ID, and a name and SSN typed into a lab comment. Each one is removed or handled as expected, and the answer does not change. It then tries six attacks on the query step, and all six are refused.</p>
 <h2>Limits</h2>
 <ul>
-<li>The guard does not stop people who already know private facts, small groups made of several separate blocks, or comparisons between two releases. Refusals give small hints, and the order of questions changes what is refused.</li>
+<li>The guard does not stop people who already know private facts, limits that narrow a small group down without its exact size, or comparisons between two releases. Refusals give small hints, and the order of questions changes what is refused.</li>
 <li>A value that is wrong but possible is kept. If a patient's first metformin row is removed as bad, a later one becomes the first.</li>
 <li>Unit ranges cover the common lab tests. For other tests, a unit that differs from the usual one is removed, not converted.</li>
 <li>Dates not written year first are removed, because 03/04 can mean two different days.</li>
@@ -35,7 +35,9 @@ ul{margin:0;padding-left:13pt} li{margin-bottom:2pt} .a{border:1px solid #9accb7
 <p><b>What it got wrong, and what changed:</b></p>
 <ul>
 <li>It capped ages with least(age, 90). For an unknown birth date this gives 90, so the patient counted as an adult. A test caught it. Unknown ages now stay empty and never count.</li>
-<li>It planned to use the database's own CSV reader to collect bad rows. One malformed file made that reader fail, so it was rejected for a small line-by-line reader.</li>
+<li>Its first guard checked one block of patients at a time. Random questions on the real data broke it in 5 of 6 runs: a group under 10, split over two or three blocks, got out within 50 questions. The guard now checks every mix, and a slow brute-force checker in the tests agrees with it.</li>
+<li>It wrote made-up patient IDs next to line numbers in the list of removed rows. Anyone with the raw file could look up who they were. That list has no IDs now.</li>
+<li>It planned to use the database's own CSV reader to collect bad rows. One malformed file made it fail, so a small line-by-line reader replaced it.</li>
 <li>Trusting drug codes would have turned 175 captopril rows into an opioid. The label now wins when the two disagree.</li>
 </ul>
 </body></html>
