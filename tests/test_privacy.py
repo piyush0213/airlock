@@ -37,7 +37,9 @@ def test_nothing_identifying_in_any_output(pipeline):
             value = person[field].lower()
             assert f"'{value}'" not in text and value.encode() not in raw_bytes
         assert person["Id"] not in text
-    assert visit(3) not in text and "1960" not in text
+    # Look for the birth date as a date: "1960" alone can turn up inside a random made-up ID.
+    assert visit(3) not in text
+    assert "1960-05" not in text and "datetime.date(1960" not in text
 
 
 def test_a_leak_stops_the_release(pipeline, monkeypatch):
