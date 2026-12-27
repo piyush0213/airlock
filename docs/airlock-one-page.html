@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Airlock: one-page write-up</title><style>
+@page{size:A4;margin:12mm 14mm} body{font:9.6pt/1.36 "Segoe UI",sans-serif;color:#14251f;margin:0}
+h1{font-size:18pt;margin:0} h2{font-size:11pt;margin:8pt 0 2pt;color:#0b6b4f} p{margin:0 0 4pt}
+ul{margin:0;padding-left:13pt} li{margin-bottom:2pt} .a{border:1px solid #9accb7;background:#e8f4ee;padding:5pt 9pt;margin:6pt 0}
+</style></head><body>
+<h1>Airlock</h1>
+<p>Problem 3, Mini Clinical Data Platform. Code: github.com/piyush0213/airlock</p>
+<div class="a"><b>Answer: 66 patients</b> were 18 or over when they started metformin, have type 2 diabetes, and had an HbA1c above 5.7% on a later day than their first dose. A separate script that shares no code with the pipeline also gets 66.</div>
+<h2>Design</h2>
+<ul>
+<li><b>Read.</b> Each line is read on its own, so a broken quote spoils one row and not the rest of the file. Only listed columns are read. Raw data stays in memory.</li>
+<li><b>Clean.</b> Every removed row is listed with its line number and reason, and the run stops if rows read is not rows kept plus rows removed. Of 1,891,032 rows, 1,249 exact copies were removed. 12,773 total protein results and 12,773 globulin results had the wrong unit label, which their values make plain.</li>
+<li><b>Hide.</b> IDs become keyed codes (HMAC-SHA256). Names, addresses and birth dates are dropped. Each patient's dates move by one secret number of days, and the answer stays 66. Time of day is dropped because a patient's most common test time is unique for 1,527 of 3,539 patients. Before publishing, the output is searched for real identifiers. One hit stops the release.</li>
+<li><b>Count.</b> The query step returns only counts and refuses groups under 10.</li>
+</ul>
+<h2>Our own feature: a guard against subtraction</h2>
+<p>Two allowed counts can be subtracted to reveal one person. The guard remembers every answer given. Before a new one, it uses row reduction to check whether the counts could now be added and subtracted to give the size of a block of 1 to 9 patients. If so, it refuses. The idea comes from "tracker" attacks on statistical databases, described by Denning, Denning and Schwartz in 1979, and from the brief's own question about combined queries.</p>
+<h2>Bad inputs</h2>
+<p><b>airlock attack</b> adds 15 bad rows to a small copy of the data, including an HbA1c of 64 labelled %, 30 February, an unknown patient, an unclosed quote, a reused patient ID, and a name and SSN typed into a lab comment. Each one is removed or handled as expected, and the answer does not change. It then tries five attacks on the query step, and all five are refused.</p>
+<h2>Limits</h2>
+<ul>
+<li>The guard does not stop people who already know private facts, small groups made of several separate blocks, or comparisons between two releases. Refusals give small hints, and the order of questions changes what is refused.</li>
+<li>A value that is wrong but possible is kept. If a patient's first metformin row is removed as bad, a later one becomes the first.</li>
+<li>Unit ranges cover the common lab tests. For other tests, a unit that differs from the usual one is removed, not converted.</li>
+<li>Dates not written year first are removed, because 03/04 can mean two different days.</li>
+</ul>
+<h2>Left out, and why</h2>
+<ul>
+<li><b>Accounts, question limits and random noise.</b> Public use needs them. Here, exact counts matter more.</li>
+<li><b>"Or" between filters, and averages.</b> Each needs its own privacy rules, and the question needs neither.</li>
+<li><b>A hosted copy.</b> The rules say not to upload the data.</li>
+</ul>
+<h2>AI log</h2>
+<p><b>Used for:</b> nearly everything. An AI agent (OpenBot, running Claude) chose the design and wrote the code, tests, this page and the demo, working on the entrant's behalf. No patient rows were sent to other services. Only drug codes were looked up in RxNorm.</p>
+<p><b>What it got wrong, and what changed:</b></p>
+<ul>
+<li>It capped ages with least(age, 90). For an unknown birth date this gives 90, so the patient counted as an adult. A test caught it. Unknown ages now stay empty and never count.</li>
+<li>It planned to use the database's own CSV reader to collect bad rows. One malformed file made that reader fail, so it was rejected for a small line-by-line reader.</li>
+<li>Trusting drug codes would have turned 175 captopril rows into an opioid. The label now wins when the two disagree.</li>
+</ul>
+</body></html>
